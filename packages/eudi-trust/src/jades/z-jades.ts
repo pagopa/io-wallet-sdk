@@ -12,7 +12,7 @@ const JADES_DIGEST_ALGORITHMS = {
  *
  * ETSI TS 119 182-1 (JAdES) section 5.2.2.2 states that `digAlg` must be one
  * registered at the IANA "Named Information Hash Algorithm Registry".
- * @see https://www.iana.org/assignments/named-information/namedinformation.xhtml#hash-alg
+ * @see https://www.iana.org/assignments/named-information/named-information.xhtml
  *
  * EUDIW Launchpad LoTEs use short names S256/S384/S512; here they are normalized
  * to the IANA hash names used by the hash callback.

@@ -33,6 +33,38 @@ export class LoTEError extends EudiTrustError {
   }
 }
 
+/**
+ * Sub-status values of ETSI TS 119 615 clauses 4.1 (LOTL) and 4.2 (EUMS TL),
+ * plus SDK-specific codes for fetching, parsing and type checks.
+ */
+export type TrustedListErrorCode =
+  | "EUTL_NEXTUPDATE_PASSED"
+  | "EUTL_SIGNATURE_VERIFICATION_FAILED"
+  | "EUTLSO_SIGNER_CERT_NOT_AUTHENTICATED_BY_LOTL"
+  | "LOTL_FILE_CONFLICT"
+  | "LOTL_NEXTUPDATE_PASSED"
+  | "LOTL_SIGNATURE_VERIFICATION_FAILED"
+  | "LOTL_SIGNER_CERT_NOT_AUTHENTICATED_BY_LOTL"
+  | "OJEU_LOCATION_INPUT_NOT_MATCHING_OJEU_LOCATION_IN_LOTL"
+  | "PIVOT_i_SIGNATURE_VERIFICATION_FAILED"
+  | "PIVOT_i_SIGNER_CERT_NOT_AUTHENTICATED_BY_PIVOT_i"
+  | "PIVOT_i-1_SIGNER_CERT_NOT_AUTHENTICATED_BY_PIVOT_i"
+  | "PIVOT_n_LOTLSO_SIGNER_CERT_NOT_AUTHENTICATED_BY_OJEU"
+  | "TRUSTED_LIST_FETCH_FAILED"
+  | "TRUSTED_LIST_NOT_YET_VALID"
+  | "TRUSTED_LIST_POINTER_NOT_FOUND"
+  | "UNEXPECTED_TRUSTED_LIST_TYPE";
+
+export class TrustedListError extends EudiTrustError {
+  constructor(
+    message: string,
+    options: { code: TrustedListErrorCode } & ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = "TrustedListError";
+  }
+}
+
 export type CertificateChainErrorCode =
   | "CERTIFICATE_CHAIN_INVALID"
   | "TRUST_ANCHOR_NOT_FOUND";
@@ -62,6 +94,24 @@ export class JAdESError extends EudiTrustError {
   ) {
     super(message, options);
     this.name = "JAdESError";
+  }
+}
+
+export type XAdESErrorCode =
+  | "XADES_INVALID_KEY_INFO"
+  | "XADES_INVALID_REFERENCE"
+  | "XADES_SIGNATURE_VERIFICATION_FAILED"
+  | "XADES_SIGNING_CERTIFICATE_MISMATCH"
+  | "XADES_SIGNING_TIME_IN_FUTURE"
+  | "XADES_UNSUPPORTED_CANONICALIZATION";
+
+export class XAdESError extends EudiTrustError {
+  constructor(
+    message: string,
+    options: { code: XAdESErrorCode } & ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = "XAdESError";
   }
 }
 
