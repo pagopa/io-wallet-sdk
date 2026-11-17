@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@pagopa/io-wallet-utils": "workspace:*",
+    "@xmldom/xmldom": "^0.9.12",
     "zod": "catalog:"
   },
   "devDependencies": {

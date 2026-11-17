@@ -15,6 +15,9 @@ export const TL_TYPES = {
     "http://uri.etsi.org/TrstSvc/TrustedList/TSLType/EUgeneric",
 } as const;
 
+/** Namespace of the `TrustServiceStatusList` root element (ETSI TS 119 612 Annex C). */
+export const TSL_NAMESPACE = "http://uri.etsi.org/02231/v2#";
+
 /** `TSLTag` attribute of the `TrustServiceStatusList` root element (ETSI TS 119 612 clause 5.2.1). */
 export const TSL_TAG = "http://uri.etsi.org/19612/TSLTag";
 
