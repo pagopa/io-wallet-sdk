@@ -1,0 +1,2 @@
+# Signed Trusted List snapshots: any byte change breaks their XAdES signature.
+packages/eudi-trust/src/trusted-list/__tests__/fixtures/*.xml -text
