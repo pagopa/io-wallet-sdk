@@ -184,6 +184,7 @@ export class WalletProvider {
   public async createItKeyAttestationJwt(
     options: KeyAttestationOptions,
   ): Promise<string> {
+    // TODO: [SIW-5583] align the key attestation to IT-Wallet specs 1.5.0 (https://pagopa.atlassian.net/browse/SIW-5583)
     const { signJwt } = options.callbacks;
 
     const now = new Date();

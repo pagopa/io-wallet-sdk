@@ -56,18 +56,23 @@ export const createWalletAttestationJwt = async (
   try {
     const { signJwt } = options.callbacks;
     const now = new Date();
-    const exp =
-      options.expiresAt ?? addSecondsToDate(now, DEFAULT_EXPIRATION_SECONDS);
+    const nowSeconds = dateToSeconds(now);
+    const exp = dateToSeconds(
+      options.expiresAt ?? addSecondsToDate(now, DEFAULT_EXPIRATION_SECONDS),
+    );
+    const nbf = options.nbf ? dateToSeconds(options.nbf) : undefined;
 
-    if (exp <= now) {
+    if (exp <= nowSeconds) {
       throw new ValidationError("exp must be in the future");
     }
 
-    if (exp > addSecondsToDate(now, MAX_EXPIRATION_SECONDS)) {
-      throw new ValidationError("exp must not be more than 24 hours from now");
+    if (exp - nowSeconds >= MAX_EXPIRATION_SECONDS) {
+      throw new ValidationError(
+        "exp must be strictly less than 24 hours from now",
+      );
     }
 
-    if (options.nbf && options.nbf >= exp) {
+    if (nbf !== undefined && nbf >= exp) {
       throw new ValidationError("nbf must be before exp");
     }
 
@@ -77,12 +82,12 @@ export const createWalletAttestationJwt = async (
         status: { status_list: options.clientStatus.statusList },
       },
       cnf: { jwk: options.dpopJwkPublic },
-      exp: dateToSeconds(exp),
+      exp,
       sub: options.walletSolutionId,
       wallet_link: options.walletLink,
       wallet_name: options.walletName,
       wallet_version: options.walletVersion,
-      ...(options.nbf && { nbf: dateToSeconds(options.nbf) }),
+      ...(nbf !== undefined && { nbf }),
       ...(options.walletSolutionCertificationInformation && {
         wallet_solution_certification_information:
           options.walletSolutionCertificationInformation,

@@ -119,7 +119,7 @@ describe("createPushedAuthorizationRequest", () => {
         redirect_uri: "https://client.example.com/callback",
         response_mode: "form_post",
         response_type: "code",
-        state: "base64url_1,2,3,4",
+        state: "01020304",
       }),
     });
 
@@ -377,7 +377,7 @@ describe("createPushedAuthorizationRequest - JAR signing policy", () => {
         redirect_uri: "https://client.example.com/callback",
         response_mode: "form_post",
         response_type: "code",
-        state: "base64url_1,2,3,4",
+        state: "01020304",
       }),
       client_id: "test-client-id",
       pkceCodeVerifier: "test-code-verifier",

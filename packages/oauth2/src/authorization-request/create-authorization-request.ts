@@ -447,11 +447,10 @@ function parseAuthorizationRequestByVersion(
   );
 }
 
+// The spec requires an alphanumeric state for every version, so base64url is not usable.
 async function generateState(
   options: CreatePushedAuthorizationRequestOptions,
 ): Promise<string> {
   const random = await options.callbacks.generateRandom(RANDOM_BYTES_SIZE);
-  return options.config.isVersion(ItWalletSpecsVersion.V1_5)
-    ? Array.from(random, (b) => b.toString(16).padStart(2, "0")).join("")
-    : encodeToBase64Url(random);
+  return Array.from(random, (b) => b.toString(16).padStart(2, "0")).join("");
 }

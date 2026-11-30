@@ -100,6 +100,24 @@ describe("createWalletAttestationJwt v1.5", () => {
     ).rejects.toThrow(ValidationError);
   });
 
+  it("should reject a lifetime of exactly 24 hours", async () => {
+    await expect(
+      createWalletAttestationJwt({
+        ...baseOptions,
+        expiresAt: addSecondsToDate(new Date(), 86400),
+      }),
+    ).rejects.toThrow(/strictly less than 24 hours/);
+  });
+
+  it("should accept a lifetime just below 24 hours", async () => {
+    await expect(
+      createWalletAttestationJwt({
+        ...baseOptions,
+        expiresAt: addSecondsToDate(new Date(), 86400 - 1),
+      }),
+    ).resolves.toEqual(expect.any(String));
+  });
+
   it("should reject a walletSolutionId that is not a URL", async () => {
     await expect(
       createWalletAttestationJwt({
