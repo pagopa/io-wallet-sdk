@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><ListOfTrustedEntities xmlns="http://uri.etsi.org/019602/v1#" LOTETag="http://uri.etsi.org/19602/LoTE">
+  <ListAndSchemeInformation>
+    <LoTEVersionIdentifier>1</LoTEVersionIdentifier>
+    <LoTESequenceNumber>2</LoTESequenceNumber>
+    <LoTEType>http://uri.etsi.org/19602/LoTEType/EUQEAAProvidersList</LoTEType>
+    <SchemeOperatorName><Name xml:lang="en">APTITUDE Fixture Operator</Name></SchemeOperatorName>
+    <SchemeOperatorAddress><PostalAddresses><PostalAddress xml:lang="en"><StreetAddress>1 Fixture Avenue</StreetAddress><Locality>Brussels</Locality><CountryName>BE</CountryName></PostalAddress></PostalAddresses><ElectronicAddress><URI xml:lang="en">mailto:contact@example.test</URI><URI xml:lang="en">tel:+3220000000</URI><URI xml:lang="en">https://example.test/contact</URI></ElectronicAddress></SchemeOperatorAddress>
+    <SchemeName><Name xml:lang="en">EU:APTITUDE Fixture Scheme</Name></SchemeName>
+    <SchemeInformationURI><URI xml:lang="en">https://oja.example.test/EUQEAAProvidersList</URI><URI xml:lang="en">https://lote.example.test/history/EUQEAAProvidersList</URI></SchemeInformationURI>
+    <StatusDeterminationApproach>http://uri.etsi.org/19602/QEAAProvidersList/StatusDetn/EU</StatusDeterminationApproach>
+    <SchemeTypeCommunityRules><URI xml:lang="en">http://uri.etsi.org/19602/QEAAProvidersList/schemerules/EU</URI></SchemeTypeCommunityRules>
+    <SchemeTerritory>EU</SchemeTerritory>
+    <PolicyOrLegalNotice><LoTELegalNotice xml:lang="en">APTITUDE test policy</LoTELegalNotice></PolicyOrLegalNotice>
+    <PointersToOtherLoTE>
+      <OtherLoTEPointer>
+        <ServiceDigitalIdentities><ServiceDigitalIdentity><DigitalId><X509Certificate>MIIBzTCCAXKgAwIBAgIUC+DzSUPYrYddScJhEh4LrrBfky8wCgYIKoZIzj0EAwIwTDELMAkGA1UEBhMCRVUxIjAgBgNVBAoMGUFQVElUVURFIEZpeHR1cmUgT3BlcmF0b3IxGTAXBgNVBAMMEExvVEUgVGVzdCBTaWduZXIwHhcNMjYxMTI3MTAyOTI2WhcNMjcxMTI3MTAyOTI2WjBMMQswCQYDVQQGEwJFVTEiMCAGA1UECgwZQVBUSVRVREUgRml4dHVyZSBPcGVyYXRvcjEZMBcGA1UEAwwQTG9URSBUZXN0IFNpZ25lcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABPf7q5DyzbYjruBGFpBbtS5LgZQANSbo34DDZJxoUgKWlnD7xA69v+chLOsdRFWlwtpGPgh0DHCD68vzR0ykv+WjMjAwMB0GA1UdDgQWBBTTwwR5f44miwQV6v/U69RP3XnkxDAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQCGRlZT1pdTzKT3saZFXt28O1BDOop2cW2Qx0iKRn1zTAIhANalFMKszCpnxhTkWROeCFe3D1gYZb/H6y4BlZaY5rRT</X509Certificate></DigitalId></ServiceDigitalIdentity></ServiceDigitalIdentities>
+        <LoTELocation>https://lote.example.test/EUQEAAProvidersList.xml</LoTELocation>
+        <AdditionalInformation>
+          <OtherInformation><LoTEType>http://uri.etsi.org/19602/LoTEType/EUQEAAProvidersList</LoTEType></OtherInformation>
+          <OtherInformation><SchemeOperatorName><Name xml:lang="en">APTITUDE Fixture Operator</Name></SchemeOperatorName></OtherInformation>
+          <OtherInformation><SchemeTypeCommunityRules><URI xml:lang="en">http://uri.etsi.org/19602/QEAAProvidersList/schemerules/EU</URI></SchemeTypeCommunityRules></OtherInformation>
+          <OtherInformation><SchemeTerritory>EU</SchemeTerritory></OtherInformation>
+          <OtherInformation><MimeType>application/xml</MimeType></OtherInformation>
+        </AdditionalInformation>
+      </OtherLoTEPointer>
+    </PointersToOtherLoTE>
+    <ListIssueDateTime>2026-12-01T00:00:00Z</ListIssueDateTime>
+    <NextUpdate><dateTime>2027-06-01T00:00:00Z</dateTime></NextUpdate>
+    <DistributionPoints><URI>https://lote.example.test/EUQEAAProvidersList.xml</URI></DistributionPoints>
+  </ListAndSchemeInformation>
+  <TrustedEntitiesList>
+    <TrustedEntity>
+      <TrustedEntityInformation>
+        <TEName><Name xml:lang="en">Fixture Provider</Name></TEName>
+        <TETradeName><Name xml:lang="en">NTRBE-123456789</Name></TETradeName>
+        <TEAddress><PostalAddresses><PostalAddress xml:lang="en"><StreetAddress>1 Fixture Avenue</StreetAddress><Locality>Brussels</Locality><CountryName>BE</CountryName></PostalAddress></PostalAddresses><ElectronicAddress><URI xml:lang="en">mailto:contact@example.test</URI><URI xml:lang="en">tel:+3220000000</URI><URI xml:lang="en">https://example.test/contact</URI></ElectronicAddress></TEAddress>
+        <TEInformationURI><URI xml:lang="en">https://provider.example.test/policy</URI><URI xml:lang="en">http://uri.etsi.org/19602/ListOfTrustedEntities/QEAAProvider/BE</URI></TEInformationURI>
+      </TrustedEntityInformation>
+      <TrustedEntityServices>
+        <TrustedEntityService><ServiceInformation><ServiceTypeIdentifier>http://uri.etsi.org/SvcType/QEAA/Issuance</ServiceTypeIdentifier><ServiceName><Name xml:lang="en">Fixture Service</Name></ServiceName><ServiceDigitalIdentity><DigitalId><X509Certificate>MIIB/TCCAaSgAwIBAgIUCXkCmZ3u7553qCqE7N4CMIE4TjMwCgYIKoZIzj0EAwIwXTELMAkGA1UEBhMCQkUxGTAXBgNVBAoMEEZpeHR1cmUgUHJvdmlkZXIxGDAWBgNVBGEMD05UUkJFLTEyMzQ1Njc4OTEZMBcGA1UEAwwQTG9URSBUZXN0IEFuY2hvcjAeFw0yNjExMjcxMDM1MjJaFw0yNzExMjcxMDM1MjJaMF0xCzAJBgNVBAYTAkJFMRkwFwYDVQQKDBBGaXh0dXJlIFByb3ZpZGVyMRgwFgYDVQRhDA9OVFJCRS0xMjM0NTY3ODkxGTAXBgNVBAMMEExvVEUgVGVzdCBBbmNob3IwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARL8nBlb2JZNlOB7isXyk12ZSE7DQOVLloO4KswjZWSU3quZA67a5SxFI7P2H9GfrbgeHwPXNAYWs9+ToaP/kF0o0IwQDAdBgNVHQ4EFgQUsD2imko1XUfEcLD/ObpuXitvs3YwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwCgYIKoZIzj0EAwIDRwAwRAIgKcmRYjkj94AgEppwkTd7263h0vxygRBt02025iNr3FgCIEdSb+mQcrhW/nxB2SsFOQRot1HdG5CW52TuYqZk2pgW</X509Certificate></DigitalId></ServiceDigitalIdentity></ServiceInformation></TrustedEntityService>
+        <TrustedEntityService><ServiceInformation><ServiceTypeIdentifier>http://uri.etsi.org/SvcType/QEAA/Revocation</ServiceTypeIdentifier><ServiceName><Name xml:lang="en">Fixture Service</Name></ServiceName><ServiceDigitalIdentity><DigitalId><X509Certificate>MIIB/TCCAaSgAwIBAgIUCXkCmZ3u7553qCqE7N4CMIE4TjMwCgYIKoZIzj0EAwIwXTELMAkGA1UEBhMCQkUxGTAXBgNVBAoMEEZpeHR1cmUgUHJvdmlkZXIxGDAWBgNVBGEMD05UUkJFLTEyMzQ1Njc4OTEZMBcGA1UEAwwQTG9URSBUZXN0IEFuY2hvcjAeFw0yNjExMjcxMDM1MjJaFw0yNzExMjcxMDM1MjJaMF0xCzAJBgNVBAYTAkJFMRkwFwYDVQQKDBBGaXh0dXJlIFByb3ZpZGVyMRgwFgYDVQRhDA9OVFJCRS0xMjM0NTY3ODkxGTAXBgNVBAMMEExvVEUgVGVzdCBBbmNob3IwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARL8nBlb2JZNlOB7isXyk12ZSE7DQOVLloO4KswjZWSU3quZA67a5SxFI7P2H9GfrbgeHwPXNAYWs9+ToaP/kF0o0IwQDAdBgNVHQ4EFgQUsD2imko1XUfEcLD/ObpuXitvs3YwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwCgYIKoZIzj0EAwIDRwAwRAIgKcmRYjkj94AgEppwkTd7263h0vxygRBt02025iNr3FgCIEdSb+mQcrhW/nxB2SsFOQRot1HdG5CW52TuYqZk2pgW</X509Certificate></DigitalId></ServiceDigitalIdentity></ServiceInformation></TrustedEntityService>
+      </TrustedEntityServices>
+    </TrustedEntity>
+  </TrustedEntitiesList>
+<ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#" Id="signature"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256"/><ds:Reference Id="lote-document" URI=""><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>S+PxMl2JSPYJJgELD5Z+O7uUWlleaa62/62v+cOBWb4=</ds:DigestValue></ds:Reference><ds:Reference Type="http://uri.etsi.org/01903#SignedProperties" URI="#signed-properties"><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>jS2cvdBRr1Gl/WqhLq5vOP2BxvdIVlc/zeibrjHRiAs=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>Jq2zmdpcaej+4/S33spM/wy/6RHBlOj3oh01eqrvgR7w5CwtUCxuhcCQTKnDbuwP1wD9dB0T9Ayl&#13;
+o/pEIRv32Q==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIBzTCCAXKgAwIBAgIUC+DzSUPYrYddScJhEh4LrrBfky8wCgYIKoZIzj0EAwIwTDELMAkGA1UE&#13;
+BhMCRVUxIjAgBgNVBAoMGUFQVElUVURFIEZpeHR1cmUgT3BlcmF0b3IxGTAXBgNVBAMMEExvVEUg&#13;
+VGVzdCBTaWduZXIwHhcNMjYxMTI3MTAyOTI2WhcNMjcxMTI3MTAyOTI2WjBMMQswCQYDVQQGEwJF&#13;
+VTEiMCAGA1UECgwZQVBUSVRVREUgRml4dHVyZSBPcGVyYXRvcjEZMBcGA1UEAwwQTG9URSBUZXN0&#13;
+IFNpZ25lcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABPf7q5DyzbYjruBGFpBbtS5LgZQANSbo&#13;
+34DDZJxoUgKWlnD7xA69v+chLOsdRFWlwtpGPgh0DHCD68vzR0ykv+WjMjAwMB0GA1UdDgQWBBTT&#13;
+wwR5f44miwQV6v/U69RP3XnkxDAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQCG&#13;
+RlZT1pdTzKT3saZFXt28O1BDOop2cW2Qx0iKRn1zTAIhANalFMKszCpnxhTkWROeCFe3D1gYZb/H&#13;
+6y4BlZaY5rRT</ds:X509Certificate></ds:X509Data></ds:KeyInfo><ds:Object><xades:QualifyingProperties Target="#signature" xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"><xades:SignedProperties Id="signed-properties"><xades:SignedSignatureProperties><xades:SigningTime>2026-12-01T00:00:00Z</xades:SigningTime><xades:SigningCertificateV2><xades:Cert><xades:CertDigest><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>+OJCuV01TMuf2W9x5WQYO11rNWXqT08suUZC4UnoUnY=</ds:DigestValue></xades:CertDigest></xades:Cert></xades:SigningCertificateV2></xades:SignedSignatureProperties><xades:SignedDataObjectProperties><xades:DataObjectFormat ObjectReference="#lote-document"><xades:MimeType>application/xml</xades:MimeType></xades:DataObjectFormat></xades:SignedDataObjectProperties></xades:SignedProperties></xades:QualifyingProperties></ds:Object></ds:Signature></ListOfTrustedEntities>

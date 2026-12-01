@@ -15,6 +15,42 @@ Trust evaluation for the EUDI Wallet ecosystem, following the IT-Wallet [Trust E
 pnpm add @pagopa/io-wallet-eudi-trust @pagopa/io-wallet-utils
 ```
 
+## APTITUDE LoTE validation
+
+The APTITUDE APIs implement the [v1.1.1 LoTE profiles](https://aptitude-consortium.github.io/wp2-trust-specifications/v1.1.1/sections/trust-artifacts/#list-of-trusted-entities). All eight profiles support compact JSON/JAdES. The QEAA profile also supports XML/XAdES Baseline B.
+
+Supply the current trusted Official Journal of APTITUDE (OJA) record for the requested profile. The record contains the OJA publication URL, the LoTE distribution URL and the authorized signing certificates as base64-encoded DER. Obtain that record through your application's trusted OJA configuration or discovery provider. The certificate metadata callback supplies signer validity dates, subject country and organization names, and the published anchor's subject `organizationIdentifier` when the LoTE lists a registration identifier.
+
+```typescript
+import {
+  AptitudeLoTEProfile,
+  fetchAndValidateAptitudeLoTE,
+  validateCertificateChainAgainstAptitudeLoTE,
+} from "@pagopa/io-wallet-eudi-trust";
+
+const profile = AptitudeLoTEProfile.EUWRPACProvidersList;
+const ojaRecord = await getTrustedOjaRecord(profile);
+const lote = await fetchAndValidateAptitudeLoTE({
+  callbacks: { fetch, getX509CertificateMetadata, hash, verifyJwt },
+  ojaRecord,
+  profile,
+});
+
+const wrpacTrustAnchor = await validateCertificateChainAgainstAptitudeLoTE({
+  callbacks: { getX509CertificateMetadata, verifyX509CertificateChain },
+  chain: wrpacCertificateChain, // End-entity certificate first
+  lote,
+  ojaRecord: await getTrustedOjaRecord(profile),
+  serviceTypeIdentifier: "http://uri.etsi.org/SvcType/WRPAC/Issuance",
+});
+```
+
+Use `getAptitudeTrustAnchors` for anchor selection alone. For WRPAC, pass the leaf certificate issuer's `organizationIdentifier`. Both anchor APIs check `NextUpdate` and compare the supplied OJA record with the one used to authenticate the list. Persist the signed artifact and validate it again when restoring from storage.
+
+For previously downloaded artifacts, use `validateAptitudeLoTE` with a `source` of `{ format: "json", jwt }` or `{ format: "xml", xml }`. Supply any required pivots and mirrors in `linkedArtifacts`, a map keyed by the URLs in the authenticated lists. The fetch API retrieves those artifacts through its fetch callback.
+
+For QEAA XML, supply the `verifyXAdES` callback described by `VerifyAptitudeXAdESCallback`. It receives the original XML bytes and the authorized certificates. The verifier checks the ETSI XML schema and the APTITUDE XAdES Baseline B profile, including the SHA-256 `SigningCertificateV2` binding and the signed document and properties references. It returns the verified root mapped to the common `AptitudeLoTE` document model and the DER signer certificate in base64.
+
 ## The flow
 
 | Step | What                                                                                                           | API                                                                       |
