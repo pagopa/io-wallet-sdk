@@ -7,7 +7,9 @@ type UnexpectedStatusCodeErrorParams = ConstructorParameters<
 const extractOAuthErrorCode = (
   reason: UnexpectedStatusCodeError["reason"],
 ): string | undefined =>
-  typeof reason === "object" && typeof reason.error === "string"
+  reason !== null &&
+  typeof reason === "object" &&
+  typeof reason.error === "string"
     ? reason.error
     : undefined;
 
