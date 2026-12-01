@@ -76,3 +76,12 @@ export class AuthorizationError extends EudiTrustError {
     this.name = "AuthorizationError";
   }
 }
+
+export type EDPErrorCode = "CREDENTIAL_CONFIGURATION_NOT_FOUND";
+
+export class EDPError extends EudiTrustError {
+  constructor(message: string, options: { code: EDPErrorCode } & ErrorOptions) {
+    super(message, options);
+    this.name = "EDPError";
+  }
+}

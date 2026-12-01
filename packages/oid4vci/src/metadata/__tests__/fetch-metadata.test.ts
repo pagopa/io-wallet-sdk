@@ -1,4 +1,5 @@
 /* eslint-disable max-lines-per-function */
+import { EDPError, extractEDPMetadata } from "@pagopa/io-wallet-eudi-trust";
 import {
   IoWalletSdkConfig,
   ItWalletSpecsVersion,
@@ -8,7 +9,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CredentialOfferError, FetchMetadataError } from "../../errors";
 import { FetchMetadataOptions, fetchMetadata } from "../fetch-metadata";
-import { MetadataResponseV1_3 } from "../z-metadata-response";
+import {
+  MetadataResponseAPTITUDE,
+  MetadataResponseV1_3,
+} from "../z-metadata-response";
 
 const mockFetch = vi.fn();
 
@@ -140,6 +144,28 @@ const credentialIssuerMetadataAptitude = {
   issuer_info: [
     { data: "eyJhbGciOiJFUzI1NiJ9.e30.c2ln", format: "registration_cert" },
   ],
+  nonce_endpoint: "https://issuer.example.it/nonce",
+};
+
+const studentCardPolicy = {
+  authorized_parties: [{ subject_dn: "CN=Library,O=Example University,C=IT" }],
+  policy_info_url: "https://issuer.example.it/policies/student-card/about",
+  policy_type: "authorized_rp_only",
+  policy_uri: "https://issuer.example.it/policies/student-card",
+};
+
+const credentialIssuerMetadataWithEdp = {
+  credential_configurations_supported: {
+    student_card_v1: {
+      credential_metadata: {
+        embedded_disclosure_policy: studentCardPolicy,
+      },
+      format: "dc+sd-jwt",
+      vct: "https://issuer.example.it/types/student-card",
+    },
+  },
+  credential_endpoint: "https://issuer.example.it/credential",
+  credential_issuer: "https://issuer.example.it",
   nonce_endpoint: "https://issuer.example.it/nonce",
 };
 
@@ -314,6 +340,54 @@ describe("fetchMetadata", () => {
     );
     // Only federation + credential-issuer calls (no separate auth server fetch)
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  describe("extracting an APTITUDE embedded disclosure policy", () => {
+    const fetchConfigurations = async () => {
+      const result = (await fetchMetadata(
+        baseOptionsAptitude,
+      )) as MetadataResponseAPTITUDE;
+      const configurations =
+        result.metadata.openid_credential_issuer
+          ?.credential_configurations_supported;
+      if (!configurations) {
+        throw new Error(
+          "Expected credential configurations in issuer metadata",
+        );
+      }
+      return configurations;
+    };
+
+    beforeEach(() => {
+      mockFetch
+        .mockResolvedValueOnce({ status: 404 })
+        .mockResolvedValueOnce({
+          json: vi.fn().mockResolvedValue(credentialIssuerMetadataWithEdp),
+          status: 200,
+        })
+        .mockResolvedValueOnce({
+          json: vi.fn().mockResolvedValue(authorizationServerMetadataAptitude),
+          status: 200,
+        });
+    });
+
+    it("extracts the complete policy for an existing configuration", async () => {
+      const configurations = await fetchConfigurations();
+
+      expect(extractEDPMetadata(configurations, "student_card_v1")).toEqual(
+        studentCardPolicy,
+      );
+    });
+
+    it("raises an EDP error when the requested configuration is missing", async () => {
+      const configurations = await fetchConfigurations();
+      const extract = () => extractEDPMetadata(configurations, "missing-card");
+
+      expect(extract).toThrow(EDPError);
+      expect(extract).toThrow(
+        expect.objectContaining({ code: "CREDENTIAL_CONFIGURATION_NOT_FOUND" }),
+      );
+    });
   });
 
   describe("APTITUDE when authorization_servers is absent", () => {
