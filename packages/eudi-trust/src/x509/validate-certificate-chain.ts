@@ -60,6 +60,7 @@ export async function validateCertificateChain(
 
   // When the last certificate in the chain is the Trust Anchor
   // return it immediately if it's the only certificate...
+  // TODO: [SIW-5605] According to IT-Wallet specs, the TA should not be part of the chain.
   if (listedAnchor && rest.length === 0) {
     return listedAnchor;
   }
