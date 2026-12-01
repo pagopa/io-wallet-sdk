@@ -74,7 +74,8 @@ const ALLOWED_LOTE_CONTENT_TYPES = [
  * {@link fetchAndValidateLoTE} before trusting its content.
  *
  * @returns The compact signed LoTE.
- * @throws {LoTEError} if the response is not a signed LoTE.
+ * @throws {UnexpectedStatusCodeError} if the response status is not 200.
+ * @throws {LoTEError} if the response content type is not supported.
  */
 export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
   const fetch = createFetcher(options.callbacks.fetch);
@@ -82,6 +83,7 @@ export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
   const response = await fetch(options.loteUrl, {
     headers: { Accept: "application/jose, application/jwt" },
   });
+  await hasStatusOrThrow(200)(response);
 
   const contentType = response.headers.get("Content-Type");
   if (
@@ -95,7 +97,6 @@ export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
     );
   }
 
-  await hasStatusOrThrow(200)(response);
   return (await response.text()).trim();
 }
 
@@ -242,10 +243,12 @@ export function getLoTEPivotUrls(lote: LoTE, ojeuUrl: string): string[] {
 }
 
 /**
- * Downloads a LoTE and authenticates it with {@link validateLoTE}, which
- * defines the errors thrown. The LoTE is assumed to have no pivots.
+ * Downloads a LoTE with {@link fetchLoTE} and authenticates it with
+ * {@link validateLoTE}, which also define the errors thrown. The LoTE is
+ * assumed to have no pivots.
  *
  * @returns The validated and decoded LoTE.
+ * @throws {UnexpectedStatusCodeError} if the response status is not 200.
  * @throws {LoTEError}
  */
 export async function fetchAndValidateLoTE(
