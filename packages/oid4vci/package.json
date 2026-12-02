@@ -37,6 +37,7 @@
     "@pagopa/io-wallet-oid4vp": "workspace:*"
   },
   "devDependencies": {
+    "@pagopa/io-wallet-eudi-trust": "workspace:*",
     "js-base64": "catalog:"
   }
 }

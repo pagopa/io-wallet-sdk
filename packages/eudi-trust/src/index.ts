@@ -1,3 +1,4 @@
+export * from "./edp";
 export * from "./errors";
 export * from "./jades";
 export * from "./lote";
