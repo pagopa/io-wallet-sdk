@@ -2,7 +2,7 @@
 "@pagopa/io-wallet-eudi-trust": minor
 ---
 
-feat(eudi-trust): port EUDI trust evaluation to the SDK
+feat(eudi-trust): add EUDI trust evaluation via Lists of Trusted Entities (LoTE)
 
 - Fetch and validate Lists of Trusted Entities (LoTE): profile schemas, JAdES signature and OJEU signer
 - Retrieve candidate Trust Anchors of a service from a LoTE
