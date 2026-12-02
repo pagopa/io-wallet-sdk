@@ -77,7 +77,9 @@ export class AuthorizationError extends EudiTrustError {
   }
 }
 
-export type EDPErrorCode = "CREDENTIAL_CONFIGURATION_NOT_FOUND";
+export type EDPErrorCode =
+  | "CREDENTIAL_CONFIGURATION_NOT_FOUND"
+  | "INVALID_EDP_SERIAL_NUMBER";
 
 export class EDPError extends EudiTrustError {
   constructor(message: string, options: { code: EDPErrorCode } & ErrorOptions) {
