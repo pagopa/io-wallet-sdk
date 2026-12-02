@@ -1,5 +1,30 @@
 # @pagopa/io-wallet-oid4vp
 
+## 2.0.0
+
+### Major Changes
+
+- 0653d64: Removal of the oid4vc-ts external dependency from the monorepo, replacing it with internal implementations across all packages.
+
+### Minor Changes
+
+- 3fdfe17: feat: add IT-Wallet specs V1_5 (signed Credential Issuer metadata, PAR Request Object `typ`/`iss`/`exp`, client attestation PoP `iss` thumbprint, Wallet Attestation v1.5, token response `credential_identifiers`, metadata `parent_credentials`, Key Attestation v1.5 with `key_storage_status` and x5c trust)
+
+### Patch Changes
+
+- 02cb6e1: fix(oid4vp): require hash callback for x509_hash
+- c34caf7: fix: Enforce HTTPS response URIs and fix dependency vulnerabilities
+- Updated dependencies [66ed113]
+- Updated dependencies [3fdfe17]
+- Updated dependencies [c34caf7]
+- Updated dependencies [2b94338]
+- Updated dependencies [3fdfe17]
+- Updated dependencies [3fdfe17]
+- Updated dependencies [0653d64]
+  - @pagopa/io-wallet-oauth2@2.0.0
+  - @pagopa/io-wallet-oid-federation@2.0.0
+  - @pagopa/io-wallet-utils@2.0.0
+
 ## 1.5.8
 
 ### Patch Changes
