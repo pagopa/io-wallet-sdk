@@ -45,14 +45,13 @@ export interface ParsedTrustedList {
   xml: string;
 }
 
-// ETSI SPEC-DEVIATION
-// ETSI TS 119 612 clause 6.2.1.1 requires the application/vnd.etsi.tsl+xml
-// media type, but EU Trusted Lists are commonly served as generic XML.
-const ALLOWED_TRUSTED_LIST_CONTENT_TYPES = [
-  TRUSTED_LIST_MEDIA_TYPE,
-  "application/xml",
-  "text/xml",
-];
+/**
+ * Prefers the ETSI media type (implicit weight q=1) and accepts any other with
+ * a low weight: some Member State servers answer 406 when accepting only the ETSI media type.
+ *
+ * @see https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.04.01_60/ts_119612v020401p.pdf clause 6.2.1.1
+ */
+const ACCEPT_HEADER = `${TRUSTED_LIST_MEDIA_TYPE}, */*;q=0.1`;
 
 const ERROR_CODES: Record<
   TrustedListProfile,
@@ -75,7 +74,7 @@ const ERROR_CODES: Record<
  * {@link validateTrustedList} before trusting its content.
  *
  * @returns The Trusted List XML document.
- * @throws {TrustedListError} if the response is not an XML document.
+ * @throws {UnexpectedStatusCodeError} if the response status is not 200.
  */
 export async function fetchTrustedList(
   options: FetchTrustedListOptions,
@@ -83,21 +82,9 @@ export async function fetchTrustedList(
   const fetch = createFetcher(options.callbacks.fetch);
 
   const response = await fetch(options.trustedListUrl, {
-    headers: { Accept: ALLOWED_TRUSTED_LIST_CONTENT_TYPES.join(", ") },
+    headers: { Accept: ACCEPT_HEADER },
   });
   await hasStatusOrThrow(200)(response);
-
-  const contentType = response.headers.get("Content-Type");
-  if (
-    !ALLOWED_TRUSTED_LIST_CONTENT_TYPES.some((allowedContentType) =>
-      contentType?.includes(allowedContentType),
-    )
-  ) {
-    throw new TrustedListError(
-      `Unsupported content type ${contentType}: expected one of ${ALLOWED_TRUSTED_LIST_CONTENT_TYPES.join(", ")}`,
-      { code: "TRUSTED_LIST_FETCH_FAILED" },
-    );
-  }
 
   return response.text();
 }

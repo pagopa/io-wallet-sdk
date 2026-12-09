@@ -35,7 +35,7 @@ export class LoTEError extends EudiTrustError {
 
 /**
  * Sub-status values of ETSI TS 119 615 clauses 4.1 (LOTL) and 4.2 (EUMS TL),
- * plus SDK-specific codes for fetching, parsing and type checks.
+ * plus SDK-specific codes for validity and type checks.
  */
 export type TrustedListErrorCode =
   | "EUTL_NEXTUPDATE_PASSED"
@@ -50,7 +50,6 @@ export type TrustedListErrorCode =
   | "PIVOT_i_SIGNER_CERT_NOT_AUTHENTICATED_BY_PIVOT_i"
   | "PIVOT_i-1_SIGNER_CERT_NOT_AUTHENTICATED_BY_PIVOT_i"
   | "PIVOT_n_LOTLSO_SIGNER_CERT_NOT_AUTHENTICATED_BY_OJEU"
-  | "TRUSTED_LIST_FETCH_FAILED"
   | "TRUSTED_LIST_NOT_YET_VALID"
   | "TRUSTED_LIST_POINTER_NOT_FOUND"
   | "UNEXPECTED_TRUSTED_LIST_TYPE";

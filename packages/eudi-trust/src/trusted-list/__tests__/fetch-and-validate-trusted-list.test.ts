@@ -196,45 +196,40 @@ describe("validateTrustedList", () => {
 });
 
 describe("fetchTrustedList", () => {
-  const respond = (contentType: string, status = 200) =>
+  const respond = (contentType?: string, status = 200) =>
     vi.fn(
       async () =>
-        new Response("<TrustServiceStatusList/>", {
-          headers: { "Content-Type": contentType },
+        new Response(new TextEncoder().encode("<TrustServiceStatusList/>"), {
+          headers: contentType ? { "Content-Type": contentType } : {},
           status,
         }),
     );
 
+  it("prefers the ETSI media type and accepts any other", async () => {
+    const fetch = respond(TRUSTED_LIST_MEDIA_TYPE);
+
+    await fetchTrustedList({
+      callbacks: { fetch },
+      trustedListUrl: "https://example.com/tl.xml",
+    });
+
+    expect(fetch).toHaveBeenCalledWith("https://example.com/tl.xml", {
+      headers: { Accept: `${TRUSTED_LIST_MEDIA_TYPE}, */*;q=0.1` },
+    });
+  });
+
   it.each([
     TRUSTED_LIST_MEDIA_TYPE,
     "application/xml",
-    "text/xml; charset=utf-8",
+    "text/plain",
+    undefined,
   ])("downloads a Trusted List served as %s", async (contentType) => {
-    const fetch = respond(contentType);
-
     await expect(
       fetchTrustedList({
-        callbacks: { fetch },
+        callbacks: { fetch: respond(contentType) },
         trustedListUrl: "https://example.com/tl.xml",
       }),
     ).resolves.toBe("<TrustServiceStatusList/>");
-    expect(fetch).toHaveBeenCalledWith(
-      "https://example.com/tl.xml",
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Accept: expect.stringContaining(TRUSTED_LIST_MEDIA_TYPE),
-        }),
-      }),
-    );
-  });
-
-  it("rejects an unexpected content type", async () => {
-    await expect(
-      fetchTrustedList({
-        callbacks: { fetch: respond("text/html") },
-        trustedListUrl: "https://example.com/tl.xml",
-      }),
-    ).rejects.toMatchObject({ code: "TRUSTED_LIST_FETCH_FAILED" });
   });
 
   it("rejects an unexpected status code", async () => {
