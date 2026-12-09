@@ -22,7 +22,7 @@ const parseMemberStateList = (options?: TrustedListXmlOptions) =>
   parseTrustedList({
     profile: EUMemberStateTrustedList,
     xml: createTrustedListXml(EUMemberStateTrustedList, options),
-  });
+  }).trustedList;
 
 const qeaaProvider = {
   name: "QEAA Provider",
@@ -37,7 +37,7 @@ const qeaaProvider = {
 
 describe("parseTrustedList", () => {
   it("parses the EU List of Trusted Lists", () => {
-    const lotl = parseTrustedList({
+    const { trustedList: lotl } = parseTrustedList({
       profile: EUListOfTrustedLists,
       xml: euLotlXml,
     });
@@ -63,7 +63,7 @@ describe("parseTrustedList", () => {
   });
 
   it("parses a Member State Trusted List with a QEAA provider", () => {
-    const trustedList = parseTrustedList({
+    const { trustedList } = parseTrustedList({
       profile: EUMemberStateTrustedList,
       xml: swedishTrustedListXml,
     });
