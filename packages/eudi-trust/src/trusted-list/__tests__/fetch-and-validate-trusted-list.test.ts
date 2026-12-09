@@ -20,9 +20,15 @@ import {
 } from "../../__tests__/xades-fixtures";
 import { XAdESError } from "../../errors";
 import { X509CertificateMetadata } from "../../x509/types";
-import { TRUSTED_LIST_MEDIA_TYPE, TrustedListProfile } from "../constants";
+import {
+  TL_TYPES,
+  TRUSTED_LIST_MEDIA_TYPE,
+  TrustedListProfile,
+} from "../constants";
 import {
   ValidateTrustedListOptions,
+  fetchAndValidateLOTL,
+  fetchAndValidateTrustedList,
   fetchTrustedList,
   validateTrustedList,
 } from "../fetch-and-validate-trusted-list";
@@ -36,10 +42,50 @@ const metadata: X509CertificateMetadata = {
   publicJwk: zJwk.parse(testSigner.publicKey.export({ format: "jwk" })),
 };
 
+const LOTL_URL = "https://ec.europa.eu/tools/lotl/eu-lotl.xml";
+const IT_TL_URL = "https://example.com/tl-it.xml";
+
+const pointer = (
+  territory: string,
+  location: string,
+  certificates = [testSigner.certificate],
+  mimeType = TRUSTED_LIST_MEDIA_TYPE,
+) => ({
+  certificates,
+  location,
+  mimeType,
+  territory,
+  tslType:
+    TL_TYPES[
+      territory === "EU" ? EUListOfTrustedLists : EUMemberStateTrustedList
+    ],
+});
+
+const lotlPointers = [
+  pointer("EU", LOTL_URL),
+  pointer("IT", "https://example.com/tl-it.pdf", ["cGRm"], "application/pdf"),
+  pointer("IT", IT_TL_URL),
+];
+
 const signedList = (
   profile = EUMemberStateTrustedList,
   listOptions?: TrustedListXmlOptions,
-) => signXml(createTrustedListXml(profile, listOptions));
+) =>
+  signXml(
+    createTrustedListXml(profile, {
+      ...(profile === EUListOfTrustedLists && { pointers: lotlPointers }),
+      ...listOptions,
+    }),
+  );
+
+const serve = (files: Record<string, string>) =>
+  vi.fn(async (url: string) =>
+    files[url]
+      ? new Response(files[url], {
+          headers: { "Content-Type": TRUSTED_LIST_MEDIA_TYPE },
+        })
+      : new Response("Not Found", { status: 404 }),
+  ) as unknown as typeof fetch;
 
 function options(
   overrides: Partial<ValidateTrustedListOptions> = {},
@@ -63,6 +109,7 @@ describe("validateTrustedList", () => {
     const trustedList = await validateTrustedList(validateOptions);
 
     expect(trustedList.signerCertificate).toBe(testSigner.certificate);
+    expect(trustedList.warnings).toEqual([]);
     expect(trustedList.xml).toBe(validateOptions.xml);
     expect(trustedList.document.SchemeInformation.SchemeTerritory).toBe("IT");
   });
@@ -119,10 +166,12 @@ describe("validateTrustedList", () => {
     ).rejects.toMatchObject({ code: "TRUSTED_LIST_NOT_YET_VALID" });
   });
 
-  it("rejects an expired Member State Trusted List", async () => {
-    await expect(
-      validateTrustedList(options({ now: new Date("2027-01-01T00:00:00Z") })),
-    ).rejects.toMatchObject({ code: "EUTL_NEXTUPDATE_PASSED" });
+  it("accepts an expired Member State Trusted List with a warning", async () => {
+    const trustedList = await validateTrustedList(
+      options({ now: new Date("2027-01-01T00:00:00Z") }),
+    );
+
+    expect(trustedList.warnings).toEqual(["WARNING_EUTL_NEXTUPDATE_PASSED"]);
   });
 
   it("rejects an expired List of Trusted Lists", async () => {
@@ -144,10 +193,7 @@ describe("validateTrustedList", () => {
           xml: signedList(EUMemberStateTrustedList, { nextUpdate: null }),
         }),
       ),
-    ).rejects.toMatchObject({
-      code: "EUTL_NEXTUPDATE_PASSED",
-      message: "Trusted List is closed",
-    });
+    ).rejects.toMatchObject({ code: "TRUSTED_LIST_CLOSED" });
   });
 
   it("rejects an invalid signature", async () => {
@@ -180,6 +226,21 @@ describe("validateTrustedList", () => {
     });
   });
 
+  it("rejects a LOTL signer not listed in the LOTL pointer to itself", async () => {
+    await expect(
+      validateTrustedList(
+        options({
+          profile: EUListOfTrustedLists,
+          xml: signedList(EUListOfTrustedLists, {
+            pointers: [pointer("EU", LOTL_URL, ["b3RoZXI="])],
+          }),
+        }),
+      ),
+    ).rejects.toMatchObject({
+      code: "LOTL_SIGNER_CERT_NOT_AUTHENTICATED_BY_LOTL",
+    });
+  });
+
   it("rejects a LOTL signer not authenticated by the OJEU", async () => {
     await expect(
       validateTrustedList(
@@ -192,6 +253,129 @@ describe("validateTrustedList", () => {
     ).rejects.toMatchObject({
       code: "PIVOT_n_LOTLSO_SIGNER_CERT_NOT_AUTHENTICATED_BY_OJEU",
     });
+  });
+});
+
+describe("fetchAndValidateLOTL", () => {
+  const { callbacks } = options();
+  const lotlXml = signedList(EUListOfTrustedLists);
+
+  it("fetches and authenticates the LOTL", async () => {
+    const fetch = serve({ [LOTL_URL]: lotlXml });
+
+    const lotl = await fetchAndValidateLOTL({
+      callbacks: { ...callbacks, fetch },
+      lotlUrl: LOTL_URL,
+      now,
+      trustedCertificates: [testSigner.certificate],
+    });
+
+    expect(lotl.xml).toBe(lotlXml);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("accepts a LOTL identical to the one at the location of its pointer", async () => {
+    const fetch = serve({
+      [LOTL_URL]: lotlXml,
+      "https://example.com/old-lotl.xml": lotlXml,
+    });
+
+    await expect(
+      fetchAndValidateLOTL({
+        callbacks: { ...callbacks, fetch },
+        lotlUrl: "https://example.com/old-lotl.xml",
+        now,
+        trustedCertificates: [testSigner.certificate],
+      }),
+    ).resolves.toMatchObject({ xml: lotlXml });
+  });
+
+  it("rejects a LOTL differing from the one at the location of its pointer", async () => {
+    const fetch = serve({
+      [LOTL_URL]: signedList(EUListOfTrustedLists, {
+        listIssueDateTime: "2026-10-02T00:00:00Z",
+      }),
+      "https://example.com/old-lotl.xml": lotlXml,
+    });
+
+    await expect(
+      fetchAndValidateLOTL({
+        callbacks: { ...callbacks, fetch },
+        lotlUrl: "https://example.com/old-lotl.xml",
+        now,
+        trustedCertificates: [testSigner.certificate],
+      }),
+    ).rejects.toMatchObject({ code: "LOTL_FILE_CONFLICT" });
+  });
+});
+
+describe("fetchAndValidateTrustedList", () => {
+  const { callbacks } = options();
+
+  const validateLotl = (pointers = lotlPointers) =>
+    validateTrustedList(
+      options({
+        profile: EUListOfTrustedLists,
+        xml: signedList(EUListOfTrustedLists, { pointers }),
+      }),
+    );
+
+  it("fetches the Member State Trusted List from the XML pointer of the LOTL", async () => {
+    const tlXml = signedList();
+    const fetch = serve({ [IT_TL_URL]: tlXml });
+
+    const trustedList = await fetchAndValidateTrustedList({
+      callbacks: { ...callbacks, fetch },
+      lotl: await validateLotl(),
+      now,
+      schemeTerritory: "IT",
+    });
+
+    expect(trustedList.xml).toBe(tlXml);
+    expect(fetch).toHaveBeenCalledWith(IT_TL_URL, expect.anything());
+  });
+
+  it("rejects a Trusted List signer not in the certificates of its pointer", async () => {
+    const lotl = await validateLotl([
+      pointer("EU", LOTL_URL),
+      pointer("IT", IT_TL_URL, ["b3RoZXI="]),
+    ]);
+
+    await expect(
+      fetchAndValidateTrustedList({
+        callbacks: {
+          ...callbacks,
+          fetch: serve({ [IT_TL_URL]: signedList() }),
+        },
+        lotl,
+        now,
+        schemeTerritory: "IT",
+      }),
+    ).rejects.toMatchObject({
+      code: "EUTLSO_SIGNER_CERT_NOT_AUTHENTICATED_BY_LOTL",
+    });
+  });
+
+  it("rejects a Member State without a pointer in the LOTL", async () => {
+    await expect(
+      fetchAndValidateTrustedList({
+        callbacks: { ...callbacks, fetch: serve({}) },
+        lotl: await validateLotl(),
+        now,
+        schemeTerritory: "FR",
+      }),
+    ).rejects.toMatchObject({ code: "TRUSTED_LIST_POINTER_NOT_FOUND" });
+  });
+
+  it("rejects a Trusted List other than the LOTL", async () => {
+    await expect(
+      fetchAndValidateTrustedList({
+        callbacks: { ...callbacks, fetch: serve({}) },
+        lotl: await validateTrustedList(options()),
+        now,
+        schemeTerritory: "IT",
+      }),
+    ).rejects.toMatchObject({ code: "UNEXPECTED_TRUSTED_LIST_TYPE" });
   });
 });
 
