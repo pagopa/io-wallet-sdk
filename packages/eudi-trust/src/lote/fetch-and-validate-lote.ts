@@ -74,7 +74,8 @@ const ALLOWED_LOTE_CONTENT_TYPES = [
  * {@link fetchAndValidateLoTE} before trusting its content.
  *
  * @returns The compact signed LoTE.
- * @throws {LoTEError} if the response is not a signed LoTE.
+ * @throws {UnexpectedStatusCodeError} if the response status is not 200.
+ * @throws {LoTEError} if the response content type is not supported.
  */
 export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
   const fetch = createFetcher(options.callbacks.fetch);
@@ -82,6 +83,7 @@ export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
   const response = await fetch(options.loteUrl, {
     headers: { Accept: "application/jose, application/jwt" },
   });
+  await hasStatusOrThrow(200)(response);
 
   const contentType = response.headers.get("Content-Type");
   if (
@@ -95,7 +97,6 @@ export async function fetchLoTE(options: FetchLoTEOptions): Promise<string> {
     );
   }
 
-  await hasStatusOrThrow(200)(response);
   return (await response.text()).trim();
 }
 
@@ -110,15 +111,13 @@ async function verifyLoTESignature(
   now: Date,
 ): Promise<void> {
   const { header } = lote;
-  // const info = lote.document.ListAndSchemeInformation;
+  const info = lote.document.ListAndSchemeInformation;
 
   const metadata = await callbacks.getX509CertificateMetadata(header.x5c[0]);
 
-  // ETSI SPEC-DEVIATION
   // ETSI TS 119 602 section 6.8.0 on digital signature states that the certificate's country code
   // and organization must match the scheme territory and one of the scheme operator name values in the LoTE.
-  // EUDIW Launchpad LoTEs countries and scheme operatore name do not match, so the following checks are commented out.
-  /* if (metadata.country !== info.SchemeTerritory) {
+  if (metadata.country !== info.SchemeTerritory) {
     throw new LoTEError(
       `LoTE signer certificate subject's country does not match the scheme territory. Expected ${info.SchemeTerritory}, found ${metadata.country}`,
       { code: "LoTE_SIGNATURE_VERIFICATION_FAILED" },
@@ -133,7 +132,7 @@ async function verifyLoTESignature(
       `LoTE signer certificate subject's organization does not match any scheme operator name. Found ${metadata.organizations.join(", ")}`,
       { code: "LoTE_SIGNATURE_VERIFICATION_FAILED" },
     );
-  } */
+  }
 
   if (
     (metadata.notBefore && now < metadata.notBefore) ||
@@ -243,10 +242,12 @@ export function getLoTEPivotUrls(lote: LoTE, ojeuUrl: string): string[] {
 }
 
 /**
- * Downloads a LoTE and authenticates it with {@link validateLoTE}, which
- * defines the errors thrown. The LoTE is assumed to have no pivots.
+ * Downloads a LoTE with {@link fetchLoTE} and authenticates it with
+ * {@link validateLoTE}, which also define the errors thrown. The LoTE is
+ * assumed to have no pivots.
  *
  * @returns The validated and decoded LoTE.
+ * @throws {UnexpectedStatusCodeError} if the response status is not 200.
  * @throws {LoTEError}
  */
 export async function fetchAndValidateLoTE(

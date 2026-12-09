@@ -38,28 +38,36 @@ export interface VerifyWRPAuthorizationOptions {
 
 /**
  * Verifies that a Wallet-Relying Party is authorized for an interaction, as per the
- * IT-Wallet Authorization Validation: the WRPRC must belong to the authenticated
+ * IT-Wallet Authorization Validation: the WRPRC must be bound to the authenticated
  * Wallet-Relying Party, include one of the expected entitlements and register
  * the attestation types it provides.
+ *
+ * The binding first assumes the direct scenario; if that fails, it attempts the intermediated scenario.
  *
  * The WRPAC and the WRPRC must be validated beforehand.
  *
  * @throws {AuthorizationError} if the Wallet-Relying Party is not authorized.
  *
- * @see https://italia.github.io/eid-wallet-it-docs/1.5.0/en/trust-evaluation.html#authorization-validation
+ * @see https://italia.github.io/eid-wallet-it-docs/releases/1.5.0/en/trust-evaluation.html#authorization-validation
  */
 export function verifyWRPAuthorization(
   options: VerifyWRPAuthorizationOptions,
 ): void {
   const { entitlements, providedAttestations = [], wrpac, wrprc } = options;
 
-  const identifier =
+  const wrpacIdentifier =
     wrpac.subject.organizationIdentifier ?? wrpac.subject.serialNumber;
-  const expectedIdentifier = wrprc.intermediary?.sub ?? wrprc.sub;
+  const isDirectWrp = wrprc.sub === wrpacIdentifier;
+  const isIntermediaryWrp =
+    !isDirectWrp &&
+    wrprc.intermediary &&
+    wrprc.intermediary.sub === wrpacIdentifier;
 
-  if (identifier !== expectedIdentifier) {
+  if (!isDirectWrp && !isIntermediaryWrp) {
     throw new AuthorizationError(
-      `The WRPRC ${wrprc.intermediary ? "intermediary" : "subject"} ${expectedIdentifier} does not match the WRPAC subject ${identifier}`,
+      wrprc.intermediary
+        ? `Neither the WRPRC subject ${wrprc.sub} nor its intermediary ${wrprc.intermediary.sub} matches the WRPAC subject ${wrpacIdentifier}`
+        : `The WRPRC subject ${wrprc.sub} does not match the WRPAC subject ${wrpacIdentifier}`,
       { code: "BINDING_FAILED" },
     );
   }

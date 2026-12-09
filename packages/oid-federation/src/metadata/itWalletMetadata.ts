@@ -41,10 +41,15 @@ import {
   itWalletSolutionEntityIdentifier as itWalletSolutionEntityIdentifierV1_3,
   itWalletSolutionEntityMetadata as itWalletSolutionEntityMetadataV1_3,
 } from "./entity/v1.3/itWalletSolution";
+import { itWalletFederationEntityMetadata as itWalletFederationEntityMetadataV1_4 } from "./entity/v1.4/itWalletFederationEntity";
 import {
   itWalletSolutionEntityIdentifier as itWalletSolutionEntityIdentifierV1_4,
   itWalletSolutionEntityMetadata as itWalletSolutionEntityMetadataV1_4,
 } from "./entity/v1.4/itWalletSolution";
+import {
+  itWalletCredentialIssuerIdentifier as itWalletCredentialIssuerIdentifierV1_5,
+  itWalletCredentialIssuerMetadata as itWalletCredentialIssuerMetadataV1_5,
+} from "./entity/v1.5/itWalletCredentialIssuer";
 
 // v1.0 combined metadata
 export const itWalletMetadataV1_0 = z.strictObject({
@@ -73,18 +78,38 @@ export const itWalletMetadataV1_3 = z.strictObject({
     itWalletSolutionEntityMetadataV1_3.optional(),
 });
 
-// v1.4 combined metadata (only wallet_solution diverges from v1.3)
-export const itWalletMetadataV1_4 = itWalletMetadataV1_3.extend({
+// v1.4 combined metadata (stubs re-export v1.3 schemas for some entities)
+export const itWalletMetadataV1_4 = z.strictObject({
+  [itWalletAuthorizationServerIdentifierV1_3]:
+    itWalletAuthorizationServerMetadataV1_3.optional(),
+  [itWalletCredentialIssuerIdentifierV1_3]:
+    itWalletCredentialIssuerMetadataV1_3.optional(),
+  [itWalletCredentialVerifierIdentifierV1_3]:
+    itWalletCredentialVerifierMetadataV1_3.optional(),
+  [itWalletFederationEntityIdentifier]:
+    itWalletFederationEntityMetadataV1_4.optional(),
+  /**
+   * @deprecated Use `openid_wallet_provider`
+   * The legacy key `wallet_solution` is accepted during the rollout period only.
+   */
+  [itWalletSolutionEntityIdentifierV1_3]:
+    itWalletSolutionEntityMetadataV1_4.optional(),
   [itWalletSolutionEntityIdentifierV1_4]:
     itWalletSolutionEntityMetadataV1_4.optional(),
 });
 
+// v1.5 combined metadata (only openid_credential_issuer diverges from v1.4)
+export const itWalletMetadataV1_5 = itWalletMetadataV1_4.extend({
+  [itWalletCredentialIssuerIdentifierV1_5]:
+    itWalletCredentialIssuerMetadataV1_5.optional(),
+});
+
 // Union — used by entity statement / entity configuration claims.
-// Order matters: v1.4 only relaxes v1.3 wallet_solution constraints, so every v1.3
-// document also satisfies v1.4. The narrower schema must stay first, otherwise v1.3
-// documents would match the v1.4 branch. New versions go after the ones they relax.
-export const itWalletMetadataSchema = itWalletMetadataV1_3
+// v1.5 goes first because the v1.3/v1.4 credential configuration schema would
+// strip `parent_credentials` when `authentic_sources` is also present.
+export const itWalletMetadataSchema = itWalletMetadataV1_5
   .or(itWalletMetadataV1_4)
+  .or(itWalletMetadataV1_3)
   .or(itWalletMetadataV1_0);
 
 // Type-level registry of version -> schema. The generic constraint acts as a
@@ -96,6 +121,7 @@ type ItWalletMetadataSchemaByVersion = SchemaByVersion<{
   [ItWalletSpecsVersion.V1_0]: typeof itWalletMetadataV1_0;
   [ItWalletSpecsVersion.V1_3]: typeof itWalletMetadataV1_3;
   [ItWalletSpecsVersion.V1_4]: typeof itWalletMetadataV1_4;
+  [ItWalletSpecsVersion.V1_5]: typeof itWalletMetadataV1_5;
 }>;
 
 export type ItWalletMetadataByVersion<V extends ItWalletSpecsVersion> =
@@ -107,6 +133,8 @@ export type ItWalletMetadataV1_3 =
   ItWalletMetadataByVersion<ItWalletSpecsVersion.V1_3>;
 export type ItWalletMetadataV1_4 =
   ItWalletMetadataByVersion<ItWalletSpecsVersion.V1_4>;
+export type ItWalletMetadataV1_5 =
+  ItWalletMetadataByVersion<ItWalletSpecsVersion.V1_5>;
 export type ItWalletMetadata = ItWalletMetadataByVersion<ItWalletSpecsVersion>;
 
 /**
@@ -128,6 +156,8 @@ export function isItWalletMetadataVersion<V extends ItWalletSpecsVersion>(
       itWalletMetadataV1_3.safeParse(metadata).success,
     [ItWalletSpecsVersion.V1_4]: () =>
       itWalletMetadataV1_4.safeParse(metadata).success,
+    [ItWalletSpecsVersion.V1_5]: () =>
+      itWalletMetadataV1_5.safeParse(metadata).success,
   });
 }
 
@@ -162,6 +192,12 @@ export function parseItWalletMetadataForVersion<V extends ItWalletSpecsVersion>(
         itWalletMetadataV1_4,
         metadata,
         "invalid v1.4 metadata provided",
+      ),
+    [ItWalletSpecsVersion.V1_5]: () =>
+      parseWithErrorHandling(
+        itWalletMetadataV1_5,
+        metadata,
+        "invalid v1.5 metadata provided",
       ),
   }) as ItWalletMetadataByVersion<V>;
 }
