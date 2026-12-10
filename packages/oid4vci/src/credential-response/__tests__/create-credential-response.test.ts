@@ -309,6 +309,21 @@ describe("createCredentialResponse", () => {
         false,
       );
     });
+
+    it.each([
+      { credentials: [{ credential: "test-credential" }] },
+      { interval: 300, transaction_id: "tx-abc" },
+    ])(
+      "should strip unrecognized v1.3 response parameters from %j",
+      (response) => {
+        const parsed = zCredentialResponseV1_3.parse({
+          ...response,
+          issuer_extension: "additional data",
+        });
+
+        expect(parsed).toEqual(response);
+      },
+    );
   });
 
   describe("encryption", () => {
