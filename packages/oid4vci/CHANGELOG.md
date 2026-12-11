@@ -1,5 +1,16 @@
 # @pagopa/io-wallet-oid4vci
 
+## 2.1.2
+
+### Patch Changes
+
+- 8daf5a7: Changed credential response schema to prevent parser from throwing error when unrecognised parameters are present at top level object
+- Updated dependencies [8daf5a7]
+  - @pagopa/io-wallet-oid-federation@2.1.2
+  - @pagopa/io-wallet-oauth2@2.1.2
+  - @pagopa/io-wallet-oid4vp@2.1.2
+  - @pagopa/io-wallet-utils@2.1.2
+
 ## 2.1.1
 
 ### Patch Changes
