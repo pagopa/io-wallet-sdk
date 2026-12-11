@@ -14,6 +14,7 @@ export type CredentialObject = z.infer<typeof zCredentialObject>;
 export const zImmediateCredentialResponse = z
   .looseObject({
     interval: z.never().exactOptional(),
+    lead_time: z.never().exactOptional(),
     transaction_id: z.never().exactOptional(),
   })
   .pipe(
