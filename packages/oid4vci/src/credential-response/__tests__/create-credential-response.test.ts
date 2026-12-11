@@ -296,19 +296,71 @@ describe("createCredentialResponse", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should reject notification_id without credentials", () => {
-      const invalidResponse = {
+    it.each([
+      {
+        field: "lead_time",
+        schema: zCredentialResponseV1_0,
+        value: 300,
+        version: "v1.0",
+      },
+      {
+        field: "interval",
+        schema: zCredentialResponseV1_3,
+        value: 300,
+        version: "v1.3",
+      },
+      {
+        field: "transaction_id",
+        schema: zCredentialResponseV1_3,
+        value: "tx-abc",
+        version: "v1.3",
+      },
+    ])(
+      "should reject a $version immediate response with only $field from the deferred response",
+      ({ field, schema, value }) => {
+        const mixedResponse = {
+          credentials: [{ credential: "test-credential" }],
+          [field]: value,
+        };
+
+        expect(schema.safeParse(mixedResponse).success).toBe(false);
+      },
+    );
+
+    it("should reject notification_id in an otherwise valid deferred response", () => {
+      const deferredResponse = {
         notification_id: "notif-123",
         transaction_id: "tx-abc",
       };
 
-      expect(zCredentialResponseV1_0.safeParse(invalidResponse).success).toBe(
-        false,
-      );
-      expect(zCredentialResponseV1_3.safeParse(invalidResponse).success).toBe(
-        false,
-      );
+      expect(
+        zCredentialResponseV1_0.safeParse({
+          ...deferredResponse,
+          lead_time: 300,
+        }).success,
+      ).toBe(false);
+      expect(
+        zCredentialResponseV1_3.safeParse({
+          ...deferredResponse,
+          interval: 300,
+        }).success,
+      ).toBe(false);
     });
+
+    it.each([
+      { credentials: [{ credential: "test-credential" }] },
+      { interval: 300, transaction_id: "tx-abc" },
+    ])(
+      "should strip unrecognized v1.3 response parameters from %j",
+      (response) => {
+        const parsed = zCredentialResponseV1_3.parse({
+          ...response,
+          issuer_extension: "additional data",
+        });
+
+        expect(parsed).toEqual(response);
+      },
+    );
   });
 
   describe("encryption", () => {
