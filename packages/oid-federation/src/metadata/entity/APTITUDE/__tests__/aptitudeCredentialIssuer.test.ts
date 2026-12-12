@@ -155,6 +155,71 @@ describe("aptitudeCredentialIssuerMetadata", () => {
   });
 });
 
+describe("APTITUDE embedded disclosure policy", () => {
+  const policyUri = "https://issuer.example.com/policies/student-card";
+  const metadataWithPolicy = (policy: unknown) =>
+    withConfiguration({
+      credential_metadata: { embedded_disclosure_policy: policy },
+      format: "dc+sd-jwt",
+      vct: "urn:eudi:student-card:1",
+    });
+
+  it.each([
+    { policy_type: "no_policy" },
+    {
+      authorized_parties: [
+        { subject_dn: "CN=Library,O=Example University,C=IT" },
+        { entitlement_uri: "https://example.com/entitlements/library" },
+      ],
+      policy_type: "authorized_rp_only",
+    },
+    {
+      policy_type: "specific_root_of_trust",
+      trusted_roots: [{ issuer_dn: "CN=Example CA,C=IT", serial_number: "42" }],
+    },
+  ])("preserves a $policy_type policy in the credential metadata", (data) => {
+    const policy = {
+      ...data,
+      extension: { future: true },
+      policy_uri: policyUri,
+    };
+    const parsed = aptitudeCredentialIssuerMetadata.parse(
+      metadataWithPolicy(policy),
+    );
+
+    expect(
+      parsed.credential_configurations_supported.cred?.credential_metadata
+        ?.embedded_disclosure_policy,
+    ).toEqual(policy);
+  });
+
+  it.each([
+    { policy_type: "unknown" },
+    { policy_type: "authorized_rp_only" },
+    { authorized_parties: [{}], policy_type: "authorized_rp_only" },
+    { policy_type: "specific_root_of_trust" },
+    {
+      policy_type: "specific_root_of_trust",
+      trusted_roots: [{ issuer_dn: "CN=Example CA,C=IT", serial_number: 42 }],
+    },
+    { policy_data: { policy_type: "no_policy" } },
+  ])("rejects invalid policy data %j", (data) => {
+    expect(
+      aptitudeCredentialIssuerMetadata.safeParse(
+        metadataWithPolicy({ policy_uri: policyUri, ...data }),
+      ).success,
+    ).toBe(false);
+  });
+
+  it("requires the policy URI", () => {
+    expect(
+      aptitudeCredentialIssuerMetadata.safeParse(
+        metadataWithPolicy({ policy_type: "no_policy" }),
+      ).success,
+    ).toBe(false);
+  });
+});
+
 describe("aptitudeCredentialIssuerMetadata legacy configuration filtering", () => {
   const legacyConfiguration = {
     format: "vc+sd-jwt",

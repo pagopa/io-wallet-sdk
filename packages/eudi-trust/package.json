@@ -30,7 +30,9 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@pagopa/io-wallet-oid-federation": "workspace:*",
     "@pagopa/io-wallet-utils": "workspace:*",
+    "ldapts": "^9.3.6",
     "zod": "catalog:"
   },
   "devDependencies": {

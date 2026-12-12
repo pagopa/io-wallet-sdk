@@ -30,9 +30,44 @@ const zClaimsMetadata = z.looseObject({
   path: z.array(z.union([z.string(), z.number(), z.null()])),
 });
 
+const zAuthorizedRelyingParty = z
+  .looseObject({
+    entitlement_uri: z.url().optional(),
+    subject_dn: z.string().min(1).optional(),
+  })
+  .refine(({ entitlement_uri, subject_dn }) => entitlement_uri || subject_dn, {
+    message: "An authorized party must include subject_dn or entitlement_uri.",
+  });
+
+const zTrustedRoot = z.looseObject({
+  issuer_dn: z.string().min(1),
+  serial_number: z.string().min(1),
+});
+
+const zDisclosurePolicyBase = z.looseObject({
+  description: z.string().optional(),
+  policy_authority: z.string().optional(),
+  policy_info_url: z.url().optional(),
+  policy_uri: z.url(),
+});
+
+// APTITUDE Trust Artifacts, Embedded Disclosure Policy: Structure and Encoding.
+const zEmbeddedDisclosurePolicy = z.discriminatedUnion("policy_type", [
+  zDisclosurePolicyBase.extend({ policy_type: z.literal("no_policy") }),
+  zDisclosurePolicyBase.extend({
+    authorized_parties: z.array(zAuthorizedRelyingParty).min(1),
+    policy_type: z.literal("authorized_rp_only"),
+  }),
+  zDisclosurePolicyBase.extend({
+    policy_type: z.literal("specific_root_of_trust"),
+    trusted_roots: z.array(zTrustedRoot).min(1),
+  }),
+]);
+
 const zCredentialMetadata = z.looseObject({
   claims: z.array(zClaimsMetadata).optional(),
   display: z.array(zCredentialDisplayMetadata).optional(),
+  embedded_disclosure_policy: zEmbeddedDisclosurePolicy.optional(),
 });
 
 const zKeyAttestationsRequired = z.looseObject({
