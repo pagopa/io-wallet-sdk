@@ -1,5 +1,33 @@
 # @pagopa/io-wallet-oauth2
 
+## 2.0.0
+
+### Major Changes
+
+- 0653d64: Removal of the oid4vc-ts external dependency from the monorepo, replacing it with internal implementations across all packages.
+
+### Minor Changes
+
+- 66ed113: feat: align IT-Wallet V1_4 to specs 1.4.7
+  - oauth2:
+    - PAR (all versions): request object `exp` defaults to `iat` + 300s (previously 1 hour). `createPushedAuthorizationRequest` throws if `expiresAt` is not after `issuedAt` or exceeds it by more than 300s, and `verifyPushedAuthorizationRequest` rejects `exp - iat` > 300s.
+    - PAR V1_4: requires `scope` and at least one `openid_credential` in `authorization_details`, makes `idphinting` optional, and uses `typ: oauth-authz-req+jwt` (verification rejects `jwt`, still accepted for V1_0 and V1_3).
+    - Wallet Attestation V1_4: `exp - iat` must be less than 24 hours (previously exactly 24 hours was accepted), on creation and verification.
+    - PAR and Wallet Attestation V1_4 creation validate `iat`, `exp` and `nbf` on the whole seconds written to the JWT.
+  - oid-federation: V1_4 metadata uses `openid_wallet_provider` (legacy `wallet_solution` still accepted), and `federation_entity` requires `homepage_uri` or `organization_uri`.
+
+- 3fdfe17: feat: add IT-Wallet specs V1_5 (signed Credential Issuer metadata, PAR Request Object `typ`/`iss`/`exp`, client attestation PoP `iss` thumbprint, Wallet Attestation v1.5, token response `credential_identifiers`, metadata `parent_credentials`, Key Attestation v1.5 with `key_storage_status` and x5c trust)
+- 3fdfe17: fix: PAR Request Object `iss` is always the `client_id` (all versions, as required by the specs); Token Response for `V1_4` (specs 1.4.7) and `V1_5` requires `token_type: DPoP` and `authorization_details` with `credential_identifiers`, in both `fetchTokenResponse` and `createAccessTokenResponse` (new optional `config`)
+
+### Patch Changes
+
+- c34caf7: fix: Enforce HTTPS response URIs and fix dependency vulnerabilities
+- 2b94338: fix(oauth2): reject authorization codes at expiration
+- 3fdfe17: fix: auto-generated PAR `state` is hex-encoded (alphanumeric) for all spec versions, as required by the specs; `V1_5` Wallet Attestation lifetime must be strictly less than 24 hours
+- Updated dependencies [3fdfe17]
+- Updated dependencies [0653d64]
+  - @pagopa/io-wallet-utils@2.0.0
+
 ## 1.5.8
 
 ### Patch Changes
