@@ -51,6 +51,56 @@ describe("verifyWRPAuthorization", () => {
     ).toThrow(expect.objectContaining({ code: "BINDING_FAILED" }));
   });
 
+  it("authorizes the direct scenario even when the WRPRC declares an intermediary", () => {
+    expect(() =>
+      verifyWRPAuthorization({
+        entitlements: [WRP_ENTITLEMENTS.QEAA_PROVIDER],
+        wrpac,
+        wrprc: {
+          ...wrprc,
+          intermediary: {
+            sname: "Verification Service",
+            sub: "LEIXG-529900INTERMEDIARY01",
+          },
+        },
+      }),
+    ).not.toThrow();
+  });
+
+  it("authorizes the intermediated scenario when the WRPAC subject is the WRPRC intermediary", () => {
+    expect(() =>
+      verifyWRPAuthorization({
+        entitlements: [WRP_ENTITLEMENTS.QEAA_PROVIDER],
+        wrpac,
+        wrprc: {
+          ...wrprc,
+          intermediary: {
+            sname: "NiScy PID Issuer",
+            sub: "NTREU-123456789",
+          },
+          sub: "NTREU-987654321",
+        },
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects a WRPRC whose subject and intermediary both differ from the WRPAC subject", () => {
+    expect(() =>
+      verifyWRPAuthorization({
+        entitlements: [WRP_ENTITLEMENTS.QEAA_PROVIDER],
+        wrpac,
+        wrprc: {
+          ...wrprc,
+          intermediary: {
+            sname: "Verification Service",
+            sub: "LEIXG-529900INTERMEDIARY01",
+          },
+          sub: "NTREU-987654321",
+        },
+      }),
+    ).toThrow(expect.objectContaining({ code: "BINDING_FAILED" }));
+  });
+
   it("rejects a WRPRC without the expected entitlements", () => {
     expect(() =>
       verifyWRPAuthorization({

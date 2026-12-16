@@ -23,6 +23,18 @@ const zMultiLangString = z.object({
 });
 
 /**
+ * ETSI TS 119 475 V1.2.1 is ambiguous on the shape of `srv_description`: Annex
+ * B.2.1 types it as an array of MultiLangString objects but describes it as an
+ * array of arrays, as in the Annex C example. EUDI TS5 and part of the
+ * ecosystem use the flat array, so both are accepted and the flat one is
+ * normalized to the nested one.
+ */
+const zServiceDescription = z.union([
+  z.array(z.array(zMultiLangString)),
+  z.array(zMultiLangString).transform((descriptions) => [descriptions]),
+]);
+
+/**
  * ETSI TS 119 475 Annex B.2.10 Claim.
  *
  * `path` follows the DCQL claims path pointer.
@@ -73,7 +85,7 @@ const zWRPRCPayloadClaims = z.looseObject({
   public_body: z.boolean().optional(),
   purpose: z.array(zMultiLangString).optional(),
   registry_uri: z.url(),
-  srv_description: z.array(zMultiLangString).optional(),
+  srv_description: zServiceDescription.optional(),
   status: z.object({
     status_list: z.object({
       idx: z.number().int().nonnegative(),
