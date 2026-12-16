@@ -43,6 +43,20 @@ describe("zWRPRCPayload", () => {
     expect(isValid({ ...payload, sub_ln: undefined })).toBe(false);
   });
 
+  const description = [
+    { lang: "en", value: "Online shopping platform" },
+    { lang: "it", value: "Piattaforma di shopping online" },
+  ];
+
+  it.each([
+    ["an array of arrays", [description]],
+    ["a flat array", description],
+  ])("parses srv_description as %s", (_, srv_description) => {
+    expect(
+      zWRPRCPayload.parse({ ...payload, srv_description }).srv_description,
+    ).toEqual([description]);
+  });
+
   it.each([
     "NTREU-123456789",
     "VATIT-12345678901",
