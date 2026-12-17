@@ -28,7 +28,7 @@ const unsupported = (options: FetchDeferredCredentialResponseOptions) => {
   );
 };
 
-const dispatch = createVersionDispatcher<
+const dispatchFetchDeferredCredentialResponse = createVersionDispatcher<
   FetchDeferredCredentialResponseOptions,
   Promise<CredentialResponseV1_3>
 >({
@@ -53,12 +53,14 @@ const dispatch = createVersionDispatcher<
  * - HTTP 200 and `{ credentials, notification_id? }` when the credential is ready;
  * - HTTP 202 and `{ transaction_id, interval }` when it still needs more time: retry after `interval` seconds.
  *
+ * The response body is validated against the schema matching the HTTP status, and on 202
+ * the returned `transaction_id` MUST match the one in the request.
  * Use `"credentials" in response` to distinguish the two cases.
  *
  * @param options - Version config, endpoint, Access Token, DPoP proof, `transactionId` and fetch callback
  * @returns The parsed immediate or deferred credential response
  * @throws {DeferredCredentialError} If the HTTP status is not 200 or 202 (e.g. `400 invalid_transaction_id`, see `errorCode`)
- * @throws {ValidationError} If the request or response validation fails
+ * @throws {ValidationError} If the request or response validation fails, or the 202 `transaction_id` does not match the request
  * @throws {ItWalletSpecsVersionError} If the configured version does not support the Deferred Endpoint
  * @throws {FetchDeferredCredentialResponseError} For unexpected errors
  */
@@ -66,7 +68,7 @@ export async function fetchDeferredCredentialResponse(
   options: FetchDeferredCredentialResponseOptions,
 ): Promise<CredentialResponseV1_3> {
   try {
-    return await dispatch(options);
+    return await dispatchFetchDeferredCredentialResponse(options);
   } catch (error) {
     if (
       error instanceof UnexpectedStatusCodeError ||

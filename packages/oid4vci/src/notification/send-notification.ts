@@ -27,7 +27,7 @@ const unsupported = (options: SendNotificationOptions) => {
   );
 };
 
-const dispatch = createVersionDispatcher<
+const dispatchSendNotification = createVersionDispatcher<
   SendNotificationOptions,
   Promise<void>
 >({
@@ -63,7 +63,7 @@ export async function sendNotification(
   options: SendNotificationOptions,
 ): Promise<void> {
   try {
-    await dispatch(options);
+    await dispatchSendNotification(options);
   } catch (error) {
     if (
       error instanceof UnexpectedStatusCodeError ||

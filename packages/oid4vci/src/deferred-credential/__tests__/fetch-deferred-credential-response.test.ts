@@ -111,6 +111,36 @@ describe("fetchDeferredCredentialResponse", () => {
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
+  it("throws ValidationError when a 202 response has a different transaction_id", async () => {
+    mockFetch.mockResolvedValue(
+      jsonResponse(202, { interval: 60, transaction_id: "another-tx" }),
+    );
+
+    await expect(
+      fetchDeferredCredentialResponse(baseOptions),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("throws ValidationError when a 200 response carries a deferred body", async () => {
+    mockFetch.mockResolvedValue(
+      jsonResponse(200, { interval: 60, transaction_id: "8xLOxBtZp8" }),
+    );
+
+    await expect(
+      fetchDeferredCredentialResponse(baseOptions),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("throws ValidationError when a 202 response carries credentials", async () => {
+    mockFetch.mockResolvedValue(
+      jsonResponse(202, { credentials: [{ credential: "sd-jwt-1" }] }),
+    );
+
+    await expect(
+      fetchDeferredCredentialResponse(baseOptions),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
   it("throws ValidationError when transactionId is empty", async () => {
     await expect(
       fetchDeferredCredentialResponse({ ...baseOptions, transactionId: "" }),

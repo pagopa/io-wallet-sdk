@@ -25,7 +25,7 @@ const unsupported = (options: CreateNotificationRequestOptions) => {
   );
 };
 
-const dispatch = createVersionDispatcher<
+const dispatchCreateNotificationRequest = createVersionDispatcher<
   CreateNotificationRequestOptions,
   NotificationRequest
 >({
@@ -53,5 +53,5 @@ const dispatch = createVersionDispatcher<
 export function createNotificationRequest(
   options: CreateNotificationRequestOptions,
 ): NotificationRequest {
-  return dispatch(options);
+  return dispatchCreateNotificationRequest(options);
 }

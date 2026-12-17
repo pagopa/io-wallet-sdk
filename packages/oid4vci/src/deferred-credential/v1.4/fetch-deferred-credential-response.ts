@@ -1,6 +1,7 @@
 import {
   CONTENT_TYPES,
   HEADERS,
+  ValidationError,
   createFetcher,
   hasStatusOrThrow,
   parseWithErrorHandling,
@@ -10,7 +11,8 @@ import type { FetchDeferredCredentialResponseOptionsV1_4 } from "../types";
 
 import {
   type CredentialResponseV1_3,
-  zCredentialResponseV1_3,
+  zDeferredCredentialResponseV1_3,
+  zImmediateCredentialResponse,
 } from "../../credential-response/z-credential-response";
 import { DeferredCredentialError } from "../../errors";
 import { createDeferredCredentialRequest } from "./create-deferred-credential-request";
@@ -33,9 +35,29 @@ export async function fetchDeferredCredentialResponse(
 
   await hasStatusOrThrow([200, 202], DeferredCredentialError)(response);
 
-  return parseWithErrorHandling(
-    zCredentialResponseV1_3,
-    await response.json(),
-    "Failed to parse deferred credential response (v1.4)",
+  const responseJson = await response.json();
+
+  if (response.status === 200) {
+    return parseWithErrorHandling(
+      zImmediateCredentialResponse,
+      responseJson,
+      "Failed to parse deferred credential response with HTTP 200 (v1.4)",
+    );
+  }
+
+  const deferredResponse = parseWithErrorHandling(
+    zDeferredCredentialResponseV1_3,
+    responseJson,
+    "Failed to parse deferred credential response with HTTP 202 (v1.4)",
   );
+
+  if (
+    deferredResponse.transaction_id !== deferredCredentialRequest.transaction_id
+  ) {
+    throw new ValidationError(
+      "Deferred credential response transaction_id does not match the request",
+    );
+  }
+
+  return deferredResponse;
 }

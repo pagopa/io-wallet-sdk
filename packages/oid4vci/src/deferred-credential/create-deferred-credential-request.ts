@@ -25,7 +25,7 @@ const unsupported = (options: CreateDeferredCredentialRequestOptions) => {
   );
 };
 
-const dispatch = createVersionDispatcher<
+const dispatchCreateDeferredCredentialRequest = createVersionDispatcher<
   CreateDeferredCredentialRequestOptions,
   DeferredCredentialRequest
 >({
@@ -57,5 +57,5 @@ const dispatch = createVersionDispatcher<
 export function createDeferredCredentialRequest(
   options: CreateDeferredCredentialRequestOptions,
 ): DeferredCredentialRequest {
-  return dispatch(options);
+  return dispatchCreateDeferredCredentialRequest(options);
 }
