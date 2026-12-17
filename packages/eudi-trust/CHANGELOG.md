@@ -1,5 +1,12 @@
 # @pagopa/io-wallet-eudi-trust
 
+## 2.0.1
+
+### Patch Changes
+
+- a63a973: Republish via CI: version 2.0.0 was published manually with unresolved `catalog:` and `workspace:*` dependency specifiers, making it uninstallable.
+  - @pagopa/io-wallet-utils@2.0.1
+
 ## 2.0.0
 
 ### Minor Changes

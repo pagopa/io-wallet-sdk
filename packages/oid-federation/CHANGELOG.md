@@ -1,5 +1,11 @@
 # @pagopa/io-wallet-oid-federation
 
+## 2.0.1
+
+### Patch Changes
+
+- @pagopa/io-wallet-utils@2.0.1
+
 ## 2.0.0
 
 ### Major Changes
