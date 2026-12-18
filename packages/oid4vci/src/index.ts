@@ -53,6 +53,7 @@ export * from "./credential-request/z-proof-jwt";
 export * from "./credential-response/create-credential-response";
 export * from "./credential-response/fetch-credential-response";
 export * from "./credential-response/z-credential-response";
+export * from "./deferred-credential";
 export * from "./errors";
 export {
   type FetchMetadataOptions,
@@ -70,6 +71,7 @@ export {
   zMetadataResponseV1_4,
   zMetadataResponseV1_5,
 } from "./metadata/z-metadata-response";
+export * from "./notification";
 export * from "./wallet-provider/WalletProvider";
 export type * from "./wallet-provider/types";
 export * from "./wallet-provider/z-key-attestation";
