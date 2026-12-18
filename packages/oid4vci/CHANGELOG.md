@@ -1,5 +1,18 @@
 # @pagopa/io-wallet-oid4vci
 
+## 2.1.0
+
+### Minor Changes
+
+- 591a8d0: feat: add wallet-side Deferred Endpoint (`fetchDeferredCredentialResponse`, `createDeferredCredentialRequest`) and Notification Endpoint (`sendNotification`, `createNotificationRequest`) support for IT-Wallet specs `V1_4` (1.4.7) and `V1_5`, with `DeferredCredentialError` / `NotificationError` exposing the Issuer `errorCode`
+
+### Patch Changes
+
+- @pagopa/io-wallet-oauth2@2.1.0
+- @pagopa/io-wallet-oid-federation@2.1.0
+- @pagopa/io-wallet-oid4vp@2.1.0
+- @pagopa/io-wallet-utils@2.1.0
+
 ## 2.0.1
 
 ### Patch Changes

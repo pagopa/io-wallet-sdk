@@ -1,5 +1,13 @@
 # @pagopa/io-wallet-oid4vp
 
+## 2.1.0
+
+### Patch Changes
+
+- @pagopa/io-wallet-oauth2@2.1.0
+- @pagopa/io-wallet-oid-federation@2.1.0
+- @pagopa/io-wallet-utils@2.1.0
+
 ## 2.0.1
 
 ### Patch Changes
