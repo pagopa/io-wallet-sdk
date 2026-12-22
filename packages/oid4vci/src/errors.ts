@@ -1,3 +1,18 @@
+import { UnexpectedStatusCodeError } from "@pagopa/io-wallet-utils";
+
+type UnexpectedStatusCodeErrorParams = ConstructorParameters<
+  typeof UnexpectedStatusCodeError
+>[0];
+
+const extractOAuthErrorCode = (
+  reason: UnexpectedStatusCodeError["reason"],
+): string | undefined =>
+  reason !== null &&
+  typeof reason === "object" &&
+  typeof reason.error === "string"
+    ? reason.error
+    : undefined;
+
 /**
  * Generic error thrown on Oid4vci operations
  */
@@ -151,5 +166,57 @@ export class CredentialAuthorizationHeaderError extends Oid4vciError {
   ) {
     super(message, options);
     this.name = "CredentialAuthorizationHeaderError";
+  }
+}
+
+/**
+ * Error thrown when the Deferred Credential Endpoint responds with an unexpected HTTP status
+ * (e.g. `400 invalid_transaction_id`).
+ */
+export class DeferredCredentialError extends UnexpectedStatusCodeError {
+  constructor(params: UnexpectedStatusCodeErrorParams) {
+    super(params);
+    this.name = "DeferredCredentialError";
+  }
+
+  /** The OAuth `error` code returned by the Credential Issuer, if any. */
+  get errorCode(): string | undefined {
+    return extractOAuthErrorCode(this.reason);
+  }
+}
+
+/**
+ * Error thrown when an unexpected error occurs during deferred credential response fetching.
+ */
+export class FetchDeferredCredentialResponseError extends Oid4vciError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "FetchDeferredCredentialResponseError";
+  }
+}
+
+/**
+ * Error thrown when the Notification Endpoint responds with an unexpected HTTP status
+ * (e.g. `400 invalid_notification_id`).
+ */
+export class NotificationError extends UnexpectedStatusCodeError {
+  constructor(params: UnexpectedStatusCodeErrorParams) {
+    super(params);
+    this.name = "NotificationError";
+  }
+
+  /** The OAuth `error` code returned by the Credential Issuer, if any. */
+  get errorCode(): string | undefined {
+    return extractOAuthErrorCode(this.reason);
+  }
+}
+
+/**
+ * Error thrown when an unexpected error occurs while sending a notification.
+ */
+export class SendNotificationError extends Oid4vciError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "SendNotificationError";
   }
 }
