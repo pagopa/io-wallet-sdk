@@ -130,6 +130,13 @@ describe("validateLoTE", () => {
     ).resolves.toBeDefined();
   });
 
+  it("accepts a JAdES header without kid", async () => {
+    const jwt = signLoTE({ header: { kid: undefined } });
+    await expect(
+      validateLoTE(options({ loteJwt: jwt })),
+    ).resolves.toBeDefined();
+  });
+
   it("accepts a signer certificate valid at the validation time", async () => {
     const validateOptions = options();
     validateOptions.callbacks.getX509CertificateMetadata = () => ({

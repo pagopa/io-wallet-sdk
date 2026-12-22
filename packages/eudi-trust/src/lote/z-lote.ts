@@ -216,7 +216,8 @@ export const zLoTEDocument = z.object({
 
 /**
  * Protected header of a LoTE, a compact JAdES Baseline B signature as mandated
- * by ETSI TS 119 602 clause 6.8.0 and Annexes D-I.
+ * by ETSI TS 119 602 clause 6.8.0 and Annexes D-I. Those clauses add no header
+ * requirement to ETSI TS 119 182-1, where `kid` is optional (Table 1).
  */
 export type LoTEJwtHeader = z.infer<typeof zLoTEJwtHeader>;
-export const zLoTEJwtHeader = zJAdESHeader.extend({ kid: z.string() });
+export const zLoTEJwtHeader = zJAdESHeader;
