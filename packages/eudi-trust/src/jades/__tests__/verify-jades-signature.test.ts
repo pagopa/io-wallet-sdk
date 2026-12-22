@@ -42,6 +42,12 @@ describe("zJAdESHeader", () => {
     expect(zJAdESHeader.safeParse(header).success).toBe(true);
   });
 
+  it("accepts a JAdES B-B header without typ", () => {
+    expect(zJAdESHeader.safeParse({ ...header, typ: undefined }).success).toBe(
+      true,
+    );
+  });
+
   it("normalizes the short x5t#o digest algorithms", () => {
     const parsed = zJAdESHeader.parse({
       ...header,

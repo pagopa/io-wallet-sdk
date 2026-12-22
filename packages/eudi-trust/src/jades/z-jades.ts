@@ -81,7 +81,7 @@ export const zJAdESHeader = z.object({
   sigD: z.never().optional(),
   sigT: z.never().optional(),
   sigX5ts: z.array(zCertificateDigest).min(2).optional(),
-  typ: z.string(),
+  typ: z.string().optional(), // RFC 7515 section 4.1.9, not profiled by ETSI TS 119 182-1
   x5c: z.tuple([z.string()], z.string()),
   x5t: z.never().optional(),
   "x5t#S256": z.string().optional(),

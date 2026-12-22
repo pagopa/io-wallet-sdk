@@ -105,8 +105,11 @@ describe("validateWRPRC", () => {
     ).toHaveBeenCalledWith({ chain: ["wrprc-signer"], now, trustAnchor: "ta" });
   });
 
-  it("rejects an unexpected typ", async () => {
-    const wrprcJwt = signWRPRC({ header: { typ: "jwt" } });
+  it.each([
+    ["an unexpected typ", "jwt"],
+    ["a missing typ", undefined],
+  ])("rejects %s", async (_, typ) => {
+    const wrprcJwt = signWRPRC({ header: { typ } });
     await expect(validateWRPRC(options({ wrprcJwt }))).rejects.toThrow();
   });
 
