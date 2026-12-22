@@ -1,5 +1,12 @@
 # @pagopa/io-wallet-eudi-trust
 
+## 2.1.1
+
+### Patch Changes
+
+- fea8bd5: fix: accept JAdES headers without `kid` or `typ`, optional in ETSI TS 119 182-1 and not required by ETSI TS 119 602 for LoTEs; WRPRCs still require `typ: rc-wrp+jwt`
+  - @pagopa/io-wallet-utils@2.1.1
+
 ## 2.1.0
 
 ### Patch Changes
